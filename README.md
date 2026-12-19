@@ -19,8 +19,8 @@ Add this to each repository's `AGENTS.md`:
 ```markdown
 ## Org governance
 
-Cross-cutting rules: https://github.com/vaccovecrana/org-config/blob/main/AGENTS.md
-Safety review checks: https://github.com/vaccovecrana/org-config/blob/main/CODE_SAFETY.md
+Cross-cutting rules: https://raw.githubusercontent.com/vaccovecrana/org-config/main/AGENTS.md
+Safety review checks: https://raw.githubusercontent.com/vaccovecrana/org-config/main/CODE_SAFETY.md
 
 Fetch before starting work:
 
