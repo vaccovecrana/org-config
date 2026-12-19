@@ -106,20 +106,10 @@ wrong byte count written silently, not an error.
 - **Check:** a documented cross-check is real. A comment claiming "the caller
   must verify this" without a verifier is worse than no claim.
 
-## 7. Goldens and tolerances only move with owner approval (VACCO-5.5)
+## 7. Captured evidence is deterministic and gated on readiness
 
-A near-match invites widening the tolerance, which destroys the only signal the
-golden carries.
-
-- **Check:** no golden, tolerance, capture payload or expectation manifest
-  changes in the diff without an approval recorded on the issue.
-- **Check:** when a fresh capture nearly matches, stop and report the deltas and
-  the generated outputs.
-
-## 8. Captured evidence is deterministic and gated on readiness
-
-Intermittently blank frames came from capturing before the upscaling pipeline
-compiled, not from an unarmed effect.
+Intermittently blank output came from capturing before an asynchronous pipeline
+finished compiling, not from an unconfigured effect.
 
 - **Check:** two separate processes produce byte-identical output.
 - **Check:** the capture waits on pipeline or service readiness and completion,
@@ -127,17 +117,17 @@ compiled, not from an unarmed effect.
 - **Check:** a "not reproducible this run" result is recorded as such, never
   smoothed into "fixed".
 
-## 9. Every pin, lock or version change ships with a green run
+## 8. Every pin, lock or version change ships with a green run
 
-A lock repin committed before the golden tier ran produced an unmergeable PR
-and a false start.
+A lock repin committed before the affected test tier ran produced an
+unmergeable PR and a false start.
 
 - **Check:** the PR that changes a pin, lock or version also shows a green run
   of the tier that pin affects — the same PR, before review.
 - **Check:** a tier that cannot run locally (missing assets, wrong host or
   device) is reported as blocked, not skipped silently.
 
-## 10. Removed public API is grepped across siblings first
+## 9. Removed public API is grepped across siblings first
 
 `RwProjectInstance.frame(int)` looked test-only, had three external callers in
 a sibling repository, and needed an aligned train rather than a patch.

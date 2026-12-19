@@ -43,8 +43,7 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
 - 2.3 Never expose tokens, keys or environment secrets in code, commits,
       issues, PR bodies, logs or chat.
 - 2.4 Never bypass a gate: no disabled or skipped tests, no weakened
-      assertions, no widened tolerance, no CI workaround smuggled into a
-      feature PR.
+      assertions, no CI workaround smuggled into a feature PR.
 - 2.5 If the work needs another module, stop. Do not improvise around a
       boundary (see 3.2).
 - 2.6 Never commit, amend, push or merge code on your own initiative unless you
@@ -83,7 +82,7 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
 - 3.9 A change to a lock-pinned repository MUST re-pin every consumer of that
       lock in the same aligned train, and the change MUST name the consumers it
       re-pins. A lock names a commit and a content hash, so the moment the pinned
-      repository moves, every consumer's parity tier fails at the lock check
+      repository moves, every consumer's verification fails at the lock check
       before any spec runs — including consumers the change never touched and
       whose authors cannot see the merge. The repository that merges first
       carries the pull request that lists them; each consumer re-pins to the
@@ -133,7 +132,7 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
       owner approval. Where a repository adopts J8Spec, the org profiles in
       `vacco-oss*.json` pin its version.
 - 5.1 Tests are the specification. One behavior per spec, no duplicated tests,
-      fixtures, shaders or golden assets across modules.
+      fixtures or shaders across modules.
 - 5.2 Tests MUST be deterministic: no sleeps, no wall-clock reads, no network,
       no ordering assumptions. Inject time, IO and randomness.
 - 5.3 A fix or feature needs RED, GREEN and MUTATION evidence: the failing run,
@@ -146,8 +145,6 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
       them is not reproducible.
 - 5.4 Never delete or weaken an assertion because an API moved. Port it, or
       raise a `TECHNICAL OBJECTION`.
-- 5.5 Golden, reference-image, tolerance and allowlist changes require explicit
-      owner approval. Never widen a tolerance to make a suite pass.
 - 5.6 A green suite is not acceptance on its own.
 - 5.7 Integration tiers (GPU, UI, process, compositor or loopback boundaries)
       MAY use real time, loopback I/O and spawned processes. To stay compliant
@@ -160,14 +157,13 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
         call site;
       - be isolated: ephemeral ports, temporary directories, no dependence on
         pre-existing processes or user state, cleanup on failure;
-      - assert deterministically: visual comparisons declare their tolerance
-        policy, and changes to it still require owner approval (`5.5`);
-      - capture diagnostics (logs, frame or screenshot) on failure and reference
-        them in the report;
+      - assert deterministically on the same named state or viewport;
+      - capture diagnostics (logs, screenshots or other artifacts) on failure
+        and reference them in the report;
       - run on at least one designated host per release. A tier that never runs
         is not evidence.
 - 5.8 An intermittently failing test MUST be quarantined with an issue. Retrying
-      until green, or widening a tolerance to hide it, is prohibited.
+      until green, or weakening assertions to hide it, is prohibited.
 - 5.9 Benchmarks are measurements, not gates. Report them as trends.
 - 5.10 Do not encode volatile coordinates — line numbers, byte offsets, file
       sizes — in tests or fixtures. Identify the subject by a stable name
@@ -177,37 +173,17 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
 - 5.11 Respect the repository's declared license. Cite file paths or URLs where
       third-party code or assets were obtained, and do not copy code whose
       license is incompatible with the consuming repository.
-- 5.12 Where a repository has a parity demo or golden harness, it is validated
-      through one shared harness. Loading the fixture, preparing and recording
-      the frame, capturing named outputs, comparing against the golden and
-      guarding the device or runtime MUST come from the shared path; a demo
-      MUST NOT re-implement that loop. A genuine difference is expressed as
-      data — stages, captures, expectations — never as a second copy of the
-      loop with a different name. A spec MUST NOT build its own version of the
-      harness's fixed surfaces or add an environment variable that moves or
-      renames one. A run shape the harness or project document cannot express
-      is a missing capability: stop and raise a `TECHNICAL OBJECTION` (3.2)
-      naming the field it lacks, rather than forking the run (2.5).
 - 5.13 One assertion, one owner. An invariant a spec states in one repository
       MUST NOT be restated in another repository's test tree; the owning
       repository states it and consumers cite it. This is the cross-repository
       form of `4.1`, and it applies across repositories as well as inside one.
-- 5.14 No permanently red gate. A parity spec that cannot pass against its
-      fixture MUST be retired, or quarantined with an issue under `5.8`, and its
-      evidence kept somewhere a reviewer can read. Leaving it failing, widening
-      a tolerance or skipping it is prohibited by `5.5` and `5.8`.
 - 5.15 A test class above 500 LOC requires a recorded exception, as `4.2`
       requires for production classes. A helper that exists for one spec is
       duplication; a helper shared by several belongs in the common test
       support. The second near-copy of a helper, guard or fixture block is the
-      finding: N copies of the same assertions across demo or spec classes MUST
+      finding: N copies of the same assertions across test or spec classes MUST
       become one shared helper in that change, and a copy that has already
       drifted is evidence the rule was needed, not an exception to it.
-- 5.16 A golden claim is established across separate processes, because driver
-      caches, shader caches and process state can make a warm run reproduce a
-      golden a cold run does not. A single-process determinism check MAY be
-      accepted, but only as a recorded exception naming its risk and the work
-      that would remove it.
 - 5.17 A test class MUST NOT depend on another test class's static state,
       registration or read order. Shared fixtures, demo data and expected
       values live in a plain holder that any test may read, never in a class
@@ -215,32 +191,19 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
       as run with the whole suite, so a failure that appears only when a class
       is added, renamed, isolated or reordered is a defect in the test tree and
       is fixed there, not worked around in the runner or by pinning an order.
-- 5.18 A gate whose last stage is threshold-nonlinear — an edge detector, a
-      temporal accumulator, a histogram — MUST NOT be asserted at a
-      zero-pixels-over bound against a reference its upstream stages do not
-      reproduce byte-exactly. Such a row carries a small isolated-pixel budget,
-      and the review states the measured amplification and the ablation that
-      still fails the row. This is not a tolerance widening under `5.5`: it
-      applies only to the nonlinear stage, never to one whose output is a
-      continuous function of its input.
-- 5.19 Evidence that reports a residual over a named region MUST state how the
-      region was derived and give the count for every region it names. A
-      bounding box over an object has left out pixels a later check counted as
-      absent, and a count is only reusable if the mask that produced it is
-      reproducible.
 - 5.20 A test MUST read authored data from the document the product consumes
-      and MUST NOT restate it. Pass order and enablement, extents, formats,
-      layer counts, projection values and tolerance rows come from the graph,
-      scene, timeline or golden manifest, never from a literal list in test
-      support. The check keeps its value only while the two sources differ, so
-      a spec compares the authored document against the product's compiled
-      output and never the compiled output against itself. A run shape the
-      document cannot express is a missing capability in the authoring schema:
-      stop and raise a `TECHNICAL OBJECTION` (3.2) asking for the field, rather
-      than disabling it in the spec or adding a local override (2.5). A test
-      that deliberately exercises an override — one pass toggled to prove the
-      toggle works — asserts the effect it caused, and never becomes the way a
-      demo selects its own shape. This is `4.1` in data form.
+      and MUST NOT restate it. Parameters such as order, enablement, formats,
+      layer counts and projection values come from the product document or
+      configuration, never from a literal list in test support. The check keeps
+      its value only while the two sources differ, so a spec compares the
+      authored document against the product's compiled output and never the
+      compiled output against itself. A run shape the document cannot express
+      is a missing capability in the authoring schema: stop and raise a
+      `TECHNICAL OBJECTION` (3.2) asking for the field, rather than disabling
+      it in the spec or adding a local override (2.5). A test that deliberately
+      exercises an override — one option toggled to prove the toggle works —
+      asserts the effect it caused, and never becomes the way a product selects
+      its own shape. This is `4.1` in data form.
 
 ## 6. Change process
 
@@ -307,5 +270,6 @@ Adapted or replaced for vacco:
 Not adopted:
 
 - 4.11 and 4.12 (Vulkan constants and pinned Vulkan specification corpus).
+- 5.5, 5.12, 5.14, 5.16, 5.18 and 5.19 (ztr41t graphics-domain test rules).
 - 6.7 and 6.8 (tool-specific `ce-compound` and `ce-noslop` workflows).
 - 8.1 through 8.8 (zt-gfx Stage/Scene/Vulkan and Wutai demo-port rules).
