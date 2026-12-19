@@ -11,7 +11,7 @@ boundaries, commands and workflow labels.
 It is adapted from ZT Org Governance v4.10.0
 (https://git.vacco.io/ztr41t/zt-governance) for a GitHub-hosted, mixed-language
 OSS organization. Rule numbers follow the upstream numbering where a rule is
-derived from it; see the appendix for what was adapted or not adopted.
+derived from it.
 
 ## 0. How to apply this file
 
@@ -244,32 +244,3 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
 
 Domain rules for a particular project belong in that repository's `AGENTS.md`.
 A repository may add stricter rules; it MUST NOT weaken this file.
-
-## Appendix: provenance and upstream mapping
-
-Adapted from ZT Org Governance v4.10.0
-(https://git.vacco.io/ztr41t/zt-governance/src/branch/main/AGENTS.md) and its
-companion `CODE_SAFETY.md`. This file is vacco-owned policy, not a copy of the
-upstream document; upstream changes do not automatically apply here.
-
-Adapted or replaced for vacco:
-
-- 3.7: Gitea/`tea`/CrowCI release flow replaced with GitHub releases and the
-  Sonatype Central Portal profiles in this repository.
-- 5.0: J8Spec-only test policy replaced with per-repository framework
-  ownership.
-- 5.11: research-project licensing note replaced with OSS license and
-  provenance obligations.
-- 7: Java 25-only and `gradle`-without-wrapper rules replaced with
-  per-repository toolchains and documented build commands.
-- 4.14: single-class package ban softened to SHOULD with exceptions for small
-  libraries.
-- 4.9: clarified against 4.7 so approved additive public API work does not
-  require parallel old/new shapes.
-
-Not adopted:
-
-- 4.11 and 4.12 (Vulkan constants and pinned Vulkan specification corpus).
-- 5.5, 5.12, 5.14, 5.16, 5.18 and 5.19 (ztr41t graphics-domain test rules).
-- 6.7 and 6.8 (tool-specific `ce-compound` and `ce-noslop` workflows).
-- 8.1 through 8.8 (zt-gfx Stage/Scene/Vulkan and Wutai demo-port rules).
