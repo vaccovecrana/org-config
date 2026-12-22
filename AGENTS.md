@@ -1,6 +1,6 @@
 # Vaccovecrana Org Governance
 
-Version: 1.0.0 (2026-12-18)
+Version: 1.1.0 (2026-12-22)
 
 Canonical: https://github.com/vaccovecrana/org-config/blob/main/AGENTS.md
 
@@ -124,6 +124,68 @@ MAY / OPTIONAL are genuinely optional. This document follows RFC 2119.
 - 4.14 SHOULD avoid creating packages with fewer than 5 classes. A
       single-class package is permitted only in a small library where further
       splitting would be artificial, or with a recorded owner exception.
+- 4.15 Every Java codebase SHOULD make a reasonable effort to separate
+      validation and error-emitting logic from its core implementation classes.
+      Error verbiage reads mostly like an i18n bundle: it is wording the system
+      emits, not the behavior the system performs, so keep the verbiage
+      separate from what the system is expressing. Put validation conditions,
+      message/key constants and static exception factory methods in a
+      per-concept validation class (4.13) — an existing one or a new one when
+      none fits — and have implementation classes call those factories rather
+      than constructing exceptions or building prose inline. Factory methods
+      SHOULD return standard Java exceptions unless a custom exception carries
+      metadata the caller needs (for example validation errors or an HTTP
+      status); group factories by concept, not one class per implementation
+      class. Low-level one-off errors that are neither shared nor API-facing MAY
+      stay local where moving them would only add ceremony (4.6).
+
+      Validation example — the validation class owns the condition, message,
+      key and exception factory; the implementation call site is one line:
+
+      ```java
+      final class OrderValid {
+        static final String MSG_BAD_ID = "Invalid order id [%s]";
+        static final String KEY_BAD_ID = "order.id.invalid";
+
+        static void requireId(String id) {
+          if (id == null || !id.matches("[A-Za-z0-9-]+")) {
+            throw invalidId(id);
+          }
+        }
+
+        static ValidationException invalidId(String id) {
+          return Errors.failure(
+            String.format(MSG_BAD_ID, id),
+            Errors.key(KEY_BAD_ID, "id", id)
+          );
+        }
+      }
+
+      // implementation
+      OrderValid.requireId(order.id);
+      ```
+
+      Error-emission example — runtime/I/O failures also get static factories
+      in the concept's validation authority; implementation code chooses the
+      condition and calls the factory:
+
+      ```java
+      final class RegistryValid {
+        static IllegalStateException httpStatus(int code, URI uri) {
+          return new IllegalStateException(
+            "Registry returned HTTP " + code + " for [" + uri + "]"
+          );
+        }
+      }
+
+      // implementation
+      throw RegistryValid.httpStatus(response.statusCode(), current);
+      ```
+
+      Pattern reference for static exception factories returning standard Java
+      exceptions:
+      `rqlite/rqlite-jdbc` `L4Err` —
+      https://github.com/rqlite/rqlite-jdbc/blob/master/src/main/java/io/rqlite/jdbc/L4Err.java
 
 ## 5. Tests
 
